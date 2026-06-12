@@ -1,0 +1,107 @@
+Academic Evaluation API Documentation
+====================================
+
+Base URL: http://127.0.0.1:8001
+
+Section A - Evaluation Record
+-----------------------------
+GET  /api/v1/section-a/
+  Query params:
+    - page, limit
+    - faculty, department, academicRank, evaluatorName
+    - sortBy (lecturerName, faculty, department, evaluationDate, createdAt)
+    - order (asc, desc)
+
+POST /api/v1/section-a/
+  Body JSON:
+    {
+      "faculty": "Faculty of Science",
+      "department": "Computer Science",
+      "lecturerName": "Dr. Grace Hopper",
+      "academicRank": "Professor",
+      "evaluationPeriod": "2026 Q2",
+      "evaluatorName": "Prof. Katherine Johnson",
+      "evaluationDate": "2026-06-12",
+      "staffNumber": "CS-5678",
+      "employmentType": "Full-time"
+    }
+
+GET    /api/v1/section-a/<uuid:id>/
+PUT    /api/v1/section-a/<uuid:id>/
+PATCH  /api/v1/section-a/<uuid:id>/
+DELETE /api/v1/section-a/<uuid:id>/
+
+Section B - Score Scale and Score Entries
+-----------------------------------------
+GET  /api/v1/section-b/scale/
+GET  /api/v1/section-b/scale/<int:score>/
+PUT  /api/v1/section-b/scale/<int:score>/
+PATCH/ /api/v1/section-b/scale/<int:score>/
+
+GET  /api/v1/section-b/scores/
+  Query params:
+    - evaluationId
+    - section
+
+POST /api/v1/section-b/scores/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "section": "Teaching",
+      "indicator": "Clarity of instruction",
+      "score": 5,
+      "comments": "Excellent presentation and interaction."
+    }
+
+GET    /api/v1/section-b/scores/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-b/scores/<uuid:id>/
+PUT    /api/v1/section-b/scores/<uuid:id>/
+PATCH  /api/v1/section-b/scores/<uuid:id>/
+DELETE /api/v1/section-b/scores/<uuid:id>/
+
+Section C - Overall Evaluation
+------------------------------
+GET  /api/v1/section-c/
+POST /api/v1/section-c/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "overallRating": 4,
+      "overallComments": "Strong performance with minor gaps in supervision.",
+      "recommendations": "Continue peer mentorship."
+    }
+
+GET    /api/v1/section-c/<uuid:id>/
+PUT    /api/v1/section-c/<uuid:id>/
+PATCH  /api/v1/section-c/<uuid:id>/
+DELETE /api/v1/section-c/<uuid:id>/
+
+Section D - Research / Scholarly Output
+---------------------------------------
+GET  /api/v1/section-d/indicators/
+GET  /api/v1/section-d/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-d/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Publishes in refereed journals",
+      "score": 4,
+      "comments": "Strong publication record."
+    }
+
+GET    /api/v1/section-d/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-d/entries/<uuid:id>/
+PUT    /api/v1/section-d/entries/<uuid:id>/
+PATCH  /api/v1/section-d/entries/<uuid:id>/
+DELETE /api/v1/section-d/entries/<uuid:id>/
+
+Response format:
+  {
+    "status": "success" | "error",
+    "message": "...",
+    "data": ...,
+    "meta": ...
+  }
