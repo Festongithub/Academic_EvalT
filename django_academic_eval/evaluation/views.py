@@ -6,7 +6,7 @@ from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import Course, SectionARecord, SectionBScale, SectionBScore, SectionCRecord, SectionDEntry
+from .models import Course, SectionARecord, SectionBScale, SectionBScore, SectionCRecord, SectionDEntry, SectionEEntry, SectionFEntry, SectionGEntry
 from .section_a import (
     FILTERABLE_FIELDS,
     SORTABLE_FIELDS,
@@ -41,6 +41,33 @@ from .section_d import (
     serialize_section_d_entry,
     serialize_section_d_indicator,
     compute_section_d_summary,
+)
+from .section_e import (
+    SECTION_E_INDICATORS,
+    build_section_e_entry,
+    validate_section_e_entry,
+    apply_section_e_updates,
+    serialize_section_e_entry,
+    serialize_section_e_indicator,
+    compute_section_e_summary,
+)
+from .section_f import (
+    SECTION_F_INDICATORS,
+    build_section_f_entry,
+    validate_section_f_entry,
+    apply_section_f_updates,
+    serialize_section_f_entry,
+    serialize_section_f_indicator,
+    compute_section_f_summary,
+)
+from .section_g import (
+    SECTION_G_INDICATORS,
+    build_section_g_entry,
+    validate_section_g_entry,
+    apply_section_g_updates,
+    serialize_section_g_entry,
+    serialize_section_g_indicator,
+    compute_section_g_summary,
 )
 
 
@@ -479,3 +506,303 @@ def section_d_detail(request, id):
     if request.method == "DELETE":
         record.delete()
         return success_response(None, "Section D entry deleted.")
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_e_indicators(request):
+    return success_response(serialize_section_e_indicator(), "Section E indicators retrieved.")
+
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def section_e_collection(request):
+    if request.method == "GET":
+        evaluation_id = request.GET.get("evaluationId")
+        queryset = SectionEEntry.objects.all()
+        if evaluation_id:
+            queryset = queryset.filter(evaluation_id=evaluation_id)
+        entries = queryset.order_by("-created_at")
+        return success_response(
+            [serialize_section_e_entry(entry) for entry in entries],
+            "Section E entries retrieved.",
+            status=200,
+            meta={"total": entries.count()},
+        )
+
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return error_response("Invalid JSON.", status=400)
+
+    validation = validate_section_e_entry(data, partial=False)
+    if not validation["valid"]:
+        return error_response("Validation failed.", validation["errors"], status=400)
+
+    try:
+        evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+    except SectionARecord.DoesNotExist:
+        return error_response("Evaluation record not found.", status=404)
+
+    record = SectionEEntry.objects.create(**build_section_e_entry(data, evaluation))
+    return success_response(serialize_section_e_entry(record), "Section E entry saved successfully.", status=201)
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_e_summary(request, evaluation_id):
+    queryset = SectionEEntry.objects.filter(evaluation_id=evaluation_id)
+    summary = compute_section_e_summary(list(queryset))
+    return success_response({"evaluationId": str(evaluation_id), **summary}, "Section E summary retrieved.")
+
+
+@csrf_exempt
+@require_http_methods(["GET", "PUT", "PATCH", "DELETE"])
+def section_e_detail(request, id):
+    try:
+        record = SectionEEntry.objects.get(pk=id)
+    except SectionEEntry.DoesNotExist:
+        return error_response(f"No Section E entry found with id: {id}", status=404)
+
+    if request.method == "GET":
+        return success_response(serialize_section_e_entry(record), "Section E entry retrieved.")
+
+    try:
+        data = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return error_response("Invalid JSON.", status=400)
+
+    if request.method == "PUT":
+        validation = validate_section_e_entry(data, partial=False)
+        if not validation["valid"]:
+            return error_response("Validation failed.", validation["errors"], status=400)
+
+        try:
+            evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+        except SectionARecord.DoesNotExist:
+            return error_response("Evaluation record not found.", status=404)
+
+        record.evaluation = evaluation
+        record = apply_section_e_updates(record, data)
+        record.save()
+        return success_response(serialize_section_e_entry(record), "Section E entry updated successfully.")
+
+    if request.method == "PATCH":
+        validation = validate_section_e_entry(data, partial=True)
+        if not validation["valid"]:
+            return error_response("Validation failed.", validation["errors"], status=400)
+
+        if data.get("evaluationId"):
+            try:
+                evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+            except SectionARecord.DoesNotExist:
+                return error_response("Evaluation record not found.", status=404)
+            record.evaluation = evaluation
+
+        record = apply_section_e_updates(record, data)
+        record.save()
+        return success_response(serialize_section_e_entry(record), "Section E entry partially updated.")
+
+    if request.method == "DELETE":
+        record.delete()
+        return success_response(None, "Section E entry deleted.")
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_f_indicators(request):
+    return success_response(serialize_section_f_indicator(), "Section F indicators retrieved.")
+
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def section_f_collection(request):
+    if request.method == "GET":
+        evaluation_id = request.GET.get("evaluationId")
+        queryset = SectionFEntry.objects.all()
+        if evaluation_id:
+            queryset = queryset.filter(evaluation_id=evaluation_id)
+        entries = queryset.order_by("-created_at")
+        return success_response(
+            [serialize_section_f_entry(entry) for entry in entries],
+            "Section F entries retrieved.",
+            status=200,
+            meta={"total": entries.count()},
+        )
+
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return error_response("Invalid JSON.", status=400)
+
+    validation = validate_section_f_entry(data, partial=False)
+    if not validation["valid"]:
+        return error_response("Validation failed.", validation["errors"], status=400)
+
+    try:
+        evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+    except SectionARecord.DoesNotExist:
+        return error_response("Evaluation record not found.", status=404)
+
+    record = SectionFEntry.objects.create(**build_section_f_entry(data, evaluation))
+    return success_response(serialize_section_f_entry(record), "Section F entry saved successfully.", status=201)
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_f_summary(request, evaluation_id):
+    queryset = SectionFEntry.objects.filter(evaluation_id=evaluation_id)
+    summary = compute_section_f_summary(list(queryset))
+    return success_response({"evaluationId": str(evaluation_id), **summary}, "Section F summary retrieved.")
+
+
+@csrf_exempt
+@require_http_methods(["GET", "PUT", "PATCH", "DELETE"])
+def section_f_detail(request, id):
+    try:
+        record = SectionFEntry.objects.get(pk=id)
+    except SectionFEntry.DoesNotExist:
+        return error_response(f"No Section F entry found with id: {id}", status=404)
+
+    if request.method == "GET":
+        return success_response(serialize_section_f_entry(record), "Section F entry retrieved.")
+
+    try:
+        data = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return error_response("Invalid JSON.", status=400)
+
+    if request.method == "PUT":
+        validation = validate_section_f_entry(data, partial=False)
+        if not validation["valid"]:
+            return error_response("Validation failed.", validation["errors"], status=400)
+
+        try:
+            evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+        except SectionARecord.DoesNotExist:
+            return error_response("Evaluation record not found.", status=404)
+
+        record.evaluation = evaluation
+        record = apply_section_f_updates(record, data)
+        record.save()
+        return success_response(serialize_section_f_entry(record), "Section F entry updated successfully.")
+
+    if request.method == "PATCH":
+        validation = validate_section_f_entry(data, partial=True)
+        if not validation["valid"]:
+            return error_response("Validation failed.", validation["errors"], status=400)
+
+        if data.get("evaluationId"):
+            try:
+                evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+            except SectionARecord.DoesNotExist:
+                return error_response("Evaluation record not found.", status=404)
+            record.evaluation = evaluation
+
+        record = apply_section_f_updates(record, data)
+        record.save()
+        return success_response(serialize_section_f_entry(record), "Section F entry partially updated.")
+
+    if request.method == "DELETE":
+        record.delete()
+        return success_response(None, "Section F entry deleted.")
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_g_indicators(request):
+    return success_response(serialize_section_g_indicator(), "Section G indicators retrieved.")
+
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def section_g_collection(request):
+    if request.method == "GET":
+        evaluation_id = request.GET.get("evaluationId")
+        queryset = SectionGEntry.objects.all()
+        if evaluation_id:
+            queryset = queryset.filter(evaluation_id=evaluation_id)
+        entries = queryset.order_by("-created_at")
+        return success_response(
+            [serialize_section_g_entry(entry) for entry in entries],
+            "Section G entries retrieved.",
+            status=200,
+            meta={"total": entries.count()},
+        )
+
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return error_response("Invalid JSON.", status=400)
+
+    validation = validate_section_g_entry(data, partial=False)
+    if not validation["valid"]:
+        return error_response("Validation failed.", validation["errors"], status=400)
+
+    try:
+        evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+    except SectionARecord.DoesNotExist:
+        return error_response("Evaluation record not found.", status=404)
+
+    record = SectionGEntry.objects.create(**build_section_g_entry(data, evaluation))
+    return success_response(serialize_section_g_entry(record), "Section G entry saved successfully.", status=201)
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_g_summary(request, evaluation_id):
+    queryset = SectionGEntry.objects.filter(evaluation_id=evaluation_id)
+    summary = compute_section_g_summary(list(queryset))
+    return success_response({"evaluationId": str(evaluation_id), **summary}, "Section G summary retrieved.")
+
+
+@csrf_exempt
+@require_http_methods(["GET", "PUT", "PATCH", "DELETE"])
+def section_g_detail(request, id):
+    try:
+        record = SectionGEntry.objects.get(pk=id)
+    except SectionGEntry.DoesNotExist:
+        return error_response(f"No Section G entry found with id: {id}", status=404)
+
+    if request.method == "GET":
+        return success_response(serialize_section_g_entry(record), "Section G entry retrieved.")
+
+    try:
+        data = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return error_response("Invalid JSON.", status=400)
+
+    if request.method == "PUT":
+        validation = validate_section_g_entry(data, partial=False)
+        if not validation["valid"]:
+            return error_response("Validation failed.", validation["errors"], status=400)
+
+        try:
+            evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+        except SectionARecord.DoesNotExist:
+            return error_response("Evaluation record not found.", status=404)
+
+        record.evaluation = evaluation
+        record = apply_section_g_updates(record, data)
+        record.save()
+        return success_response(serialize_section_g_entry(record), "Section G entry updated successfully.")
+
+    if request.method == "PATCH":
+        validation = validate_section_g_entry(data, partial=True)
+        if not validation["valid"]:
+            return error_response("Validation failed.", validation["errors"], status=400)
+
+        if data.get("evaluationId"):
+            try:
+                evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+            except SectionARecord.DoesNotExist:
+                return error_response("Evaluation record not found.", status=404)
+            record.evaluation = evaluation
+
+        record = apply_section_g_updates(record, data)
+        record.save()
+        return success_response(serialize_section_g_entry(record), "Section G entry partially updated.")
+
+    if request.method == "DELETE":
+        record.delete()
+        return success_response(None, "Section G entry deleted.")

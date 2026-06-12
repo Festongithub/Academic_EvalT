@@ -138,6 +138,77 @@ class SectionDEntry(models.Model):
         return f"{self.indicator} — {self.score}"
 
 
+class SectionEEntry(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    evaluation = models.ForeignKey(SectionARecord, on_delete=models.CASCADE, related_name='section_e_entries')
+    indicator = models.CharField(max_length=255, choices=[(indicator, indicator) for indicator in [
+        "Participates in national development initiatives",
+        "Participates in public lectures/media engagements",
+        "Promotes university visibility and partnerships",
+    ]])
+    score = models.PositiveSmallIntegerField(choices=[(score, score) for score in VALID_SCORES])
+    comments = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('evaluation', 'indicator')
+
+    def __str__(self):
+        return f"{self.indicator} — {self.score}"
+
+
+class SectionFEntry(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    evaluation = models.ForeignKey(SectionARecord, on_delete=models.CASCADE, related_name='section_f_entries')
+    indicator = models.CharField(max_length=255, choices=[(indicator, indicator) for indicator in [
+        "Attends departmental/faculty meetings regularly",
+        "Serves in committees and taskforces",
+        "Demonstrates effective leadership and teamwork",
+        "Adheres to university policies and procedures",
+        "Supports quality assurance initiatives",
+        "Participates in examination invigilation/moderation",
+        "Meets reporting and documentation requirements",
+    ]])
+    score = models.PositiveSmallIntegerField(choices=[(score, score) for score in VALID_SCORES])
+    comments = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('evaluation', 'indicator')
+
+    def __str__(self):
+        return f"{self.indicator} — {self.score}"
+
+
+class SectionGEntry(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    evaluation = models.ForeignKey(SectionARecord, on_delete=models.CASCADE, related_name='section_g_entries')
+    indicator = models.CharField(max_length=255, choices=[(indicator, indicator) for indicator in [
+        "Upholds academic honesty and integrity",
+        "Adheres to the university code of conduct",
+        "Maintains professional appearance and behaviour",
+        "Demonstrates respect toward students and colleagues",
+        "Avoids sexual harassment and discrimination",
+        "Observes confidentiality in academic processes",
+        "Demonstrates punctuality and reliability",
+    ]])
+    score = models.PositiveSmallIntegerField(choices=[(score, score) for score in VALID_SCORES])
+    comments = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('evaluation', 'indicator')
+
+    def __str__(self):
+        return f"{self.indicator} — {self.score}"
+
+
 class SectionCRecord(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     evaluation = models.ForeignKey(SectionARecord, on_delete=models.CASCADE, related_name='section_c_entries')

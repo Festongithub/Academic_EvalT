@@ -10,6 +10,9 @@ from .models import (
     SectionBScore,
     SectionCRecord,
     SectionDEntry,
+    SectionEEntry,
+    SectionFEntry,
+    SectionGEntry,
     Student,
 )
 
@@ -74,6 +77,27 @@ class SectionCRecordAdmin(admin.ModelAdmin):
 
 @admin.register(SectionDEntry)
 class SectionDEntryAdmin(admin.ModelAdmin):
+    list_display = ('evaluation', 'indicator', 'score', 'created_at')
+    list_filter = ('indicator', 'score')
+    search_fields = ('indicator', 'comments', 'evaluation__lecturer_name')
+
+
+@admin.register(SectionEEntry)
+class SectionEEntryAdmin(admin.ModelAdmin):
+    list_display = ('evaluation', 'indicator', 'score', 'created_at')
+    list_filter = ('indicator', 'score')
+    search_fields = ('indicator', 'comments', 'evaluation__lecturer_name')
+
+
+@admin.register(SectionFEntry)
+class SectionFEntryAdmin(admin.ModelAdmin):
+    list_display = ('evaluation', 'indicator', 'score', 'created_at')
+    list_filter = ('indicator', 'score')
+    search_fields = ('indicator', 'comments', 'evaluation__lecturer_name')
+
+
+@admin.register(SectionGEntry)
+class SectionGEntryAdmin(admin.ModelAdmin):
     list_display = ('evaluation', 'indicator', 'score', 'created_at')
     list_filter = ('indicator', 'score')
     search_fields = ('indicator', 'comments', 'evaluation__lecturer_name')

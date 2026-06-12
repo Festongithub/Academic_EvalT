@@ -98,6 +98,72 @@ PUT    /api/v1/section-d/entries/<uuid:id>/
 PATCH  /api/v1/section-d/entries/<uuid:id>/
 DELETE /api/v1/section-d/entries/<uuid:id>/
 
+Section E - Community Service and University Outreach
+-----------------------------------------------------
+GET  /api/v1/section-e/indicators/
+GET  /api/v1/section-e/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-e/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Participates in national development initiatives",
+      "score": 4,
+      "comments": "Strong public outreach and partnership building."
+    }
+
+GET    /api/v1/section-e/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-e/entries/<uuid:id>/
+PUT    /api/v1/section-e/entries/<uuid:id>/
+PATCH  /api/v1/section-e/entries/<uuid:id>/
+DELETE /api/v1/section-e/entries/<uuid:id>/
+
+Section F - Administrative Responsibilities and Leadership
+----------------------------------------------------------
+GET  /api/v1/section-f/indicators/
+GET  /api/v1/section-f/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-f/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Attends departmental/faculty meetings regularly",
+      "score": 4,
+      "comments": "Consistently attends meetings and contributes to governance."
+    }
+
+GET    /api/v1/section-f/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-f/entries/<uuid:id>/
+PUT    /api/v1/section-f/entries/<uuid:id>/
+PATCH  /api/v1/section-f/entries/<uuid:id>/
+DELETE /api/v1/section-f/entries/<uuid:id>/
+
+Section G - Professional Ethics and Conduct
+-------------------------------------------
+GET  /api/v1/section-g/indicators/
+GET  /api/v1/section-g/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-g/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Upholds academic honesty and integrity",
+      "score": 4,
+      "comments": "Consistent professional conduct in teaching and assessment."
+    }
+
+GET    /api/v1/section-g/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-g/entries/<uuid:id>/
+PUT    /api/v1/section-g/entries/<uuid:id>/
+PATCH  /api/v1/section-g/entries/<uuid:id>/
+DELETE /api/v1/section-g/entries/<uuid:id>/
+
 Response format:
   {
     "status": "success" | "error",
