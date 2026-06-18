@@ -1,0 +1,273 @@
+Academic Evaluation API Documentation
+====================================
+
+Base URL: http://127.0.0.1:8001
+
+Section A - Evaluation Record
+-----------------------------
+GET  /api/v1/section-a/
+  Query params:
+    - page, limit
+    - faculty, department, academicRank, evaluatorName
+    - sortBy (lecturerName, faculty, department, evaluationDate, createdAt)
+    - order (asc, desc)
+
+POST /api/v1/section-a/
+  Body JSON:
+    {
+      "faculty": "Faculty of Science",
+      "department": "Computer Science",
+      "lecturerName": "Dr. Grace Hopper",
+      "academicRank": "Professor",
+      "evaluationPeriod": "2026 Q2",
+      "evaluatorName": "Prof. Katherine Johnson",
+      "evaluationDate": "2026-06-12",
+      "staffNumber": "CS-5678",
+      "employmentType": "Full-time"
+    }
+
+GET    /api/v1/section-a/<uuid:id>/
+PUT    /api/v1/section-a/<uuid:id>/
+PATCH  /api/v1/section-a/<uuid:id>/
+DELETE /api/v1/section-a/<uuid:id>/
+
+Section B - Score Scale and Score Entries
+-----------------------------------------
+GET  /api/v1/section-b/scale/
+GET  /api/v1/section-b/scale/<int:score>/
+PUT  /api/v1/section-b/scale/<int:score>/
+PATCH/ /api/v1/section-b/scale/<int:score>/
+
+GET  /api/v1/section-b/scores/
+  Query params:
+    - evaluationId
+    - section
+
+POST /api/v1/section-b/scores/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "section": "Teaching",
+      "indicator": "Clarity of instruction",
+      "score": 5,
+      "comments": "Excellent presentation and interaction."
+    }
+
+GET    /api/v1/section-b/scores/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-b/scores/<uuid:id>/
+PUT    /api/v1/section-b/scores/<uuid:id>/
+PATCH  /api/v1/section-b/scores/<uuid:id>/
+DELETE /api/v1/section-b/scores/<uuid:id>/
+
+Section C - Overall Evaluation
+------------------------------
+GET  /api/v1/section-c/
+POST /api/v1/section-c/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "overallRating": 4,
+      "overallComments": "Strong performance with minor gaps in supervision.",
+      "recommendations": "Continue peer mentorship."
+    }
+
+GET    /api/v1/section-c/<uuid:id>/
+PUT    /api/v1/section-c/<uuid:id>/
+PATCH  /api/v1/section-c/<uuid:id>/
+DELETE /api/v1/section-c/<uuid:id>/
+
+Section D - Research / Scholarly Output
+---------------------------------------
+GET  /api/v1/section-d/indicators/
+GET  /api/v1/section-d/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-d/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Publishes in refereed journals",
+      "score": 4,
+      "comments": "Strong publication record."
+    }
+
+GET    /api/v1/section-d/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-d/entries/<uuid:id>/
+PUT    /api/v1/section-d/entries/<uuid:id>/
+PATCH  /api/v1/section-d/entries/<uuid:id>/
+DELETE /api/v1/section-d/entries/<uuid:id>/
+
+Section E - Community Service and University Outreach
+-----------------------------------------------------
+GET  /api/v1/section-e/indicators/
+GET  /api/v1/section-e/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-e/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Participates in national development initiatives",
+      "score": 4,
+      "comments": "Strong public outreach and partnership building."
+    }
+
+GET    /api/v1/section-e/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-e/entries/<uuid:id>/
+PUT    /api/v1/section-e/entries/<uuid:id>/
+PATCH  /api/v1/section-e/entries/<uuid:id>/
+DELETE /api/v1/section-e/entries/<uuid:id>/
+
+Section F - Administrative Responsibilities and Leadership
+----------------------------------------------------------
+GET  /api/v1/section-f/indicators/
+GET  /api/v1/section-f/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-f/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Attends departmental/faculty meetings regularly",
+      "score": 4,
+      "comments": "Consistently attends meetings and contributes to governance."
+    }
+
+GET    /api/v1/section-f/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-f/entries/<uuid:id>/
+PUT    /api/v1/section-f/entries/<uuid:id>/
+PATCH  /api/v1/section-f/entries/<uuid:id>/
+DELETE /api/v1/section-f/entries/<uuid:id>/
+
+Section G - Professional Ethics and Conduct
+-------------------------------------------
+GET  /api/v1/section-g/indicators/
+GET  /api/v1/section-g/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-g/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Upholds academic honesty and integrity",
+      "score": 4,
+      "comments": "Consistent professional conduct in teaching and assessment."
+    }
+
+GET    /api/v1/section-g/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-g/entries/<uuid:id>/
+PUT    /api/v1/section-g/entries/<uuid:id>/
+PATCH  /api/v1/section-g/entries/<uuid:id>/
+DELETE /api/v1/section-g/entries/<uuid:id>/
+
+Section H - Digital Learning and Quality Assurance Compliance
+-----------------------------------------------------------
+GET  /api/v1/section-h/indicators/
+GET  /api/v1/section-h/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-h/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Participates in online/blended learning delivery",
+      "score": 4,
+      "comments": "Strong engagement with digital tools and platforms."
+    }
+
+GET    /api/v1/section-h/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-h/entries/<uuid:id>/
+PUT    /api/v1/section-h/entries/<uuid:id>/
+PATCH  /api/v1/section-h/entries/<uuid:id>/
+DELETE /api/v1/section-h/entries/<uuid:id>/
+
+Section I - Overall Performance Summary
+---------------------------------------
+GET  /api/v1/section-i/overall/<uuid:evaluation_id>/
+  Returns aggregated performance summary across all evaluated sections
+  with scores, percentages, and overall interpretation
+
+Response for Section I:
+  {
+    "status": "success",
+    "message": "Overall performance summary retrieved.",
+    "data": {
+      "evaluationId": "<sectionA-id>",
+      "sections": {
+        "Teaching & Curriculum Delivery": {
+          "maximum": 100,
+          "obtained": 85.0,
+          "percentage": 85.0
+        },
+        "Research & Innovation": {
+          "maximum": 100,
+          "obtained": 75.5,
+          "percentage": 75.5
+        },
+        ...
+      },
+      "overall": {
+        "totalScore": 80.25,
+        "maximumScore": 100,
+        "percentage": 80.25,
+        "interpretation": "Very Good"
+      }
+    }
+  }
+
+Performance Interpretation Scale:
+  90-100: Outstanding
+  80-89:  Very Good
+  70-79:  Good
+  60-69:  Fair
+  0-59:   Unsatisfactory
+
+Response format (all sections):
+  {
+    "status": "success" | "error",
+    "message": "...",
+    "data": ...,
+    "meta": ...
+  }
+
+Section J - Performance Interpretation
+-------------------------------------
+GET  /api/v1/section-j/interpretation-scale/
+  Returns the standardized performance interpretation scale
+  Reference table for mapping scores to performance categories
+
+Response for Section J:
+  {
+    "status": "success",
+    "message": "Performance interpretation scale retrieved.",
+    "data": {
+      "scale": [
+        {
+          "scoreRange": "90-100",
+          "interpretation": "Outstanding"
+        },
+        {
+          "scoreRange": "80-89",
+          "interpretation": "Very Good"
+        },
+        {
+          "scoreRange": "70-79",
+          "interpretation": "Good"
+        },
+        {
+          "scoreRange": "60-69",
+          "interpretation": "Fair"
+        },
+        {
+          "scoreRange": "Below 60",
+          "interpretation": "Unsatisfactory"
+        }
+      ]
+    }
+  }
+
