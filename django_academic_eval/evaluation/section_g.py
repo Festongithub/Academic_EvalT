@@ -26,13 +26,13 @@ def validate_section_g_entry(data, partial=False):
     for field in SECTION_G_FIELDS:
         raw = data.get(field["key"])
         value = None if raw is None else str(raw).strip()
-        empty = value == ""
+        empty = value is None or value == ""
 
         if not partial and field["required"] and empty:
             errors.append(f"{field['label']} is required.")
             continue
 
-        if not empty:
+        if not empty and value is not None:
             if field["type"] == "enum":
                 if value not in field["enum"]:
                     errors.append(f"{field['label']} must be one of: {', '.join(field['enum'])}.")
@@ -44,7 +44,7 @@ def validate_section_g_entry(data, partial=False):
                 if num not in VALID_SCORES:
                     errors.append(f"{field['label']} must be one of: {', '.join(str(x) for x in VALID_SCORES)}.")
             elif field["type"] == "string":
-                if len(value) > STRING_MAX:
+                if value and len(value) > STRING_MAX:
                     errors.append(f"{field['label']} must not exceed {STRING_MAX} characters.")
 
     return {"valid": len(errors) == 0, "errors": errors}

@@ -209,6 +209,28 @@ class SectionGEntry(models.Model):
         return f"{self.indicator} — {self.score}"
 
 
+class SectionHEntry(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    evaluation = models.ForeignKey(SectionARecord, on_delete=models.CASCADE, related_name='section_h_entries')
+    indicator = models.CharField(max_length=255, choices=[(indicator, indicator) for indicator in [
+        "Participates in online/blended learning delivery",
+        "Complies with internal quality audits",
+        "Maintains updated course files and records",
+        "Participates in staff development/training programmes",
+    ]])
+    score = models.PositiveSmallIntegerField(choices=[(score, score) for score in VALID_SCORES])
+    comments = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('evaluation', 'indicator')
+
+    def __str__(self):
+        return f"{self.indicator} — {self.score}"
+
+
 class SectionCRecord(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     evaluation = models.ForeignKey(SectionARecord, on_delete=models.CASCADE, related_name='section_c_entries')

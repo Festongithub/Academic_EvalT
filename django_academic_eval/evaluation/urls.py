@@ -28,4 +28,10 @@ urlpatterns = [
     path('api/v1/section-g/entries/', views.section_g_collection, name='section_g_collection'),
     path('api/v1/section-g/summary/<uuid:evaluation_id>/', views.section_g_summary, name='section_g_summary'),
     path('api/v1/section-g/entries/<uuid:id>/', views.section_g_detail, name='section_g_detail'),
+    path('api/v1/section-h/indicators/', views.section_h_indicators, name='section_h_indicators'),
+    path('api/v1/section-h/entries/', views.section_h_collection, name='section_h_collection'),
+    path('api/v1/section-h/summary/<uuid:evaluation_id>/', views.section_h_summary, name='section_h_summary'),
+    path('api/v1/section-h/entries/<uuid:id>/', views.section_h_detail, name='section_h_detail'),
+    path('api/v1/section-i/overall/<uuid:evaluation_id>/', views.section_i_overall, name='section_i_overall'),
+    path('api/v1/section-j/interpretation-scale/', views.section_j_interpretation_scale, name='section_j_interpretation_scale'),
 ]

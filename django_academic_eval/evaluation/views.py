@@ -6,7 +6,7 @@ from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import Course, SectionARecord, SectionBScale, SectionBScore, SectionCRecord, SectionDEntry, SectionEEntry, SectionFEntry, SectionGEntry
+from .models import Course, SectionARecord, SectionBScale, SectionBScore, SectionCRecord, SectionDEntry, SectionEEntry, SectionFEntry, SectionGEntry, SectionHEntry
 from .section_a import (
     FILTERABLE_FIELDS,
     SORTABLE_FIELDS,
@@ -69,6 +69,17 @@ from .section_g import (
     serialize_section_g_indicator,
     compute_section_g_summary,
 )
+from .section_h import (
+    SECTION_H_INDICATORS,
+    build_section_h_entry,
+    validate_section_h_entry,
+    apply_section_h_updates,
+    serialize_section_h_entry,
+    serialize_section_h_indicator,
+    compute_section_h_summary,
+)
+from .section_i import serialize_overall_performance
+from .section_j import serialize_interpretation_scale
 
 
 def json_response(payload, status=200):
@@ -806,3 +817,139 @@ def section_g_detail(request, id):
     if request.method == "DELETE":
         record.delete()
         return success_response(None, "Section G entry deleted.")
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_h_indicators(request):
+    return success_response(serialize_section_h_indicator(), "Section H indicators retrieved.")
+
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def section_h_collection(request):
+    if request.method == "GET":
+        evaluation_id = request.GET.get("evaluationId")
+        queryset = SectionHEntry.objects.all()
+        if evaluation_id:
+            queryset = queryset.filter(evaluation_id=evaluation_id)
+        entries = queryset.order_by("-created_at")
+        return success_response(
+            [serialize_section_h_entry(entry) for entry in entries],
+            "Section H entries retrieved.",
+            status=200,
+            meta={"total": entries.count()},
+        )
+
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return error_response("Invalid JSON.", status=400)
+
+    validation = validate_section_h_entry(data, partial=False)
+    if not validation["valid"]:
+        return error_response("Validation failed.", validation["errors"], status=400)
+
+    try:
+        evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+    except SectionARecord.DoesNotExist:
+        return error_response("Evaluation record not found.", status=404)
+
+    record = SectionHEntry.objects.create(**build_section_h_entry(data, evaluation))
+    return success_response(serialize_section_h_entry(record), "Section H entry saved successfully.", status=201)
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_h_summary(request, evaluation_id):
+    queryset = SectionHEntry.objects.filter(evaluation_id=evaluation_id)
+    summary = compute_section_h_summary(list(queryset))
+    return success_response({"evaluationId": str(evaluation_id), **summary}, "Section H summary retrieved.")
+
+
+@csrf_exempt
+@require_http_methods(["GET", "PUT", "PATCH", "DELETE"])
+def section_h_detail(request, id):
+    try:
+        record = SectionHEntry.objects.get(pk=id)
+    except SectionHEntry.DoesNotExist:
+        return error_response(f"No Section H entry found with id: {id}", status=404)
+
+    if request.method == "GET":
+        return success_response(serialize_section_h_entry(record), "Section H entry retrieved.")
+
+    try:
+        data = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return error_response("Invalid JSON.", status=400)
+
+    if request.method == "PUT":
+        validation = validate_section_h_entry(data, partial=False)
+        if not validation["valid"]:
+            return error_response("Validation failed.", validation["errors"], status=400)
+
+        try:
+            evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+        except SectionARecord.DoesNotExist:
+            return error_response("Evaluation record not found.", status=404)
+
+        record.evaluation = evaluation
+        record = apply_section_h_updates(record, data)
+        record.save()
+        return success_response(serialize_section_h_entry(record), "Section H entry updated successfully.")
+
+    if request.method == "PATCH":
+        validation = validate_section_h_entry(data, partial=True)
+        if not validation["valid"]:
+            return error_response("Validation failed.", validation["errors"], status=400)
+
+        if data.get("evaluationId"):
+            try:
+                evaluation = SectionARecord.objects.get(pk=data.get("evaluationId"))
+            except SectionARecord.DoesNotExist:
+                return error_response("Evaluation record not found.", status=404)
+            record.evaluation = evaluation
+
+        record = apply_section_h_updates(record, data)
+        record.save()
+        return success_response(serialize_section_h_entry(record), "Section H entry partially updated.")
+
+    if request.method == "DELETE":
+        record.delete()
+        return success_response(None, "Section H entry deleted.")
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_i_overall(request, evaluation_id):
+    """
+    Compute and return the overall performance summary for an evaluation.
+    Aggregates scores from sections C, D, E, F, G, and H.
+    """
+    try:
+        evaluation = SectionARecord.objects.get(pk=evaluation_id)
+    except SectionARecord.DoesNotExist:
+        return error_response("Evaluation record not found.", status=404)
+
+    performance = serialize_overall_performance(
+        evaluation_id,
+        SectionCRecord,
+        SectionDEntry,
+        SectionEEntry,
+        SectionFEntry,
+        SectionGEntry,
+        SectionHEntry,
+    )
+    return success_response(performance, "Overall performance summary retrieved.")
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def section_j_interpretation_scale(request):
+    """
+    Return the standardized performance interpretation scale.
+    This provides the reference table for score ranges and their meanings.
+    """
+    scale = serialize_interpretation_scale()
+    return success_response(scale, "Performance interpretation scale retrieved.")
+

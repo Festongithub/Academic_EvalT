@@ -164,10 +164,110 @@ PUT    /api/v1/section-g/entries/<uuid:id>/
 PATCH  /api/v1/section-g/entries/<uuid:id>/
 DELETE /api/v1/section-g/entries/<uuid:id>/
 
-Response format:
+Section H - Digital Learning and Quality Assurance Compliance
+-----------------------------------------------------------
+GET  /api/v1/section-h/indicators/
+GET  /api/v1/section-h/entries/
+  Query params:
+    - evaluationId
+
+POST /api/v1/section-h/entries/
+  Body JSON:
+    {
+      "evaluationId": "<sectionA-id>",
+      "indicator": "Participates in online/blended learning delivery",
+      "score": 4,
+      "comments": "Strong engagement with digital tools and platforms."
+    }
+
+GET    /api/v1/section-h/summary/<uuid:evaluation_id>/
+GET    /api/v1/section-h/entries/<uuid:id>/
+PUT    /api/v1/section-h/entries/<uuid:id>/
+PATCH  /api/v1/section-h/entries/<uuid:id>/
+DELETE /api/v1/section-h/entries/<uuid:id>/
+
+Section I - Overall Performance Summary
+---------------------------------------
+GET  /api/v1/section-i/overall/<uuid:evaluation_id>/
+  Returns aggregated performance summary across all evaluated sections
+  with scores, percentages, and overall interpretation
+
+Response for Section I:
+  {
+    "status": "success",
+    "message": "Overall performance summary retrieved.",
+    "data": {
+      "evaluationId": "<sectionA-id>",
+      "sections": {
+        "Teaching & Curriculum Delivery": {
+          "maximum": 100,
+          "obtained": 85.0,
+          "percentage": 85.0
+        },
+        "Research & Innovation": {
+          "maximum": 100,
+          "obtained": 75.5,
+          "percentage": 75.5
+        },
+        ...
+      },
+      "overall": {
+        "totalScore": 80.25,
+        "maximumScore": 100,
+        "percentage": 80.25,
+        "interpretation": "Very Good"
+      }
+    }
+  }
+
+Performance Interpretation Scale:
+  90-100: Outstanding
+  80-89:  Very Good
+  70-79:  Good
+  60-69:  Fair
+  0-59:   Unsatisfactory
+
+Response format (all sections):
   {
     "status": "success" | "error",
     "message": "...",
     "data": ...,
     "meta": ...
   }
+
+Section J - Performance Interpretation
+-------------------------------------
+GET  /api/v1/section-j/interpretation-scale/
+  Returns the standardized performance interpretation scale
+  Reference table for mapping scores to performance categories
+
+Response for Section J:
+  {
+    "status": "success",
+    "message": "Performance interpretation scale retrieved.",
+    "data": {
+      "scale": [
+        {
+          "scoreRange": "90-100",
+          "interpretation": "Outstanding"
+        },
+        {
+          "scoreRange": "80-89",
+          "interpretation": "Very Good"
+        },
+        {
+          "scoreRange": "70-79",
+          "interpretation": "Good"
+        },
+        {
+          "scoreRange": "60-69",
+          "interpretation": "Fair"
+        },
+        {
+          "scoreRange": "Below 60",
+          "interpretation": "Unsatisfactory"
+        }
+      ]
+    }
+  }
+

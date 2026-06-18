@@ -13,6 +13,7 @@ from .models import (
     SectionEEntry,
     SectionFEntry,
     SectionGEntry,
+    SectionHEntry,
     Student,
 )
 
@@ -98,6 +99,13 @@ class SectionFEntryAdmin(admin.ModelAdmin):
 
 @admin.register(SectionGEntry)
 class SectionGEntryAdmin(admin.ModelAdmin):
+    list_display = ('evaluation', 'indicator', 'score', 'created_at')
+    list_filter = ('indicator', 'score')
+    search_fields = ('indicator', 'comments', 'evaluation__lecturer_name')
+
+
+@admin.register(SectionHEntry)
+class SectionHEntryAdmin(admin.ModelAdmin):
     list_display = ('evaluation', 'indicator', 'score', 'created_at')
     list_filter = ('indicator', 'score')
     search_fields = ('indicator', 'comments', 'evaluation__lecturer_name')
