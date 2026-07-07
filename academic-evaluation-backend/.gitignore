@@ -1,0 +1,30 @@
+# Environment
+.env
+
+# Virtual Environment
+.venv/
+
+# Bytecode
+__pycache__/
+*.py[cod]
+
+# Logs
+logs/
+
+# Media
+media/
+
+# Database
+db.sqlite3
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Pytest
+.pytest_cache/
+
+# Ruff
+.ruff_cache/
